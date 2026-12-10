@@ -306,9 +306,9 @@ const CONTENT = {
   credits: ["BBC", "SAMSUNG", "COACH", "GETYOURGUIDE"],
 
   traits: [
-    { ko: "영화에서 출발", en: "Rooted in film" },
-    { ko: "실험을 즐김", en: "Loves to experiment" },
-    { ko: "꼼꼼한 소통", en: "Clear communicator" },
+    { ko: "Cinematic", en: "Cinematic" },
+    { ko: "Experimental", en: "Experimental" },
+    { ko: "Collaborative", en: "Collaborative" },
   ],
 
   ui: {

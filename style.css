@@ -397,3 +397,15 @@ header[data-on="to-story"], header[data-on="to-contact"] { background: transpare
 #shards { z-index: 5; }
 #intro::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--skill-bg) calc(var(--sy) * 100%), var(--cream))); }
 .intro-text { position: relative; z-index: 1; }
+
+/* no light colour anywhere near the bottom edge of a pixel strip: on retina screens
+   the edge can land between two pixels and let the colour behind show as a thin line */
+#to-story { background: linear-gradient(var(--mint) calc(100% - 24px), var(--ink) 0); }
+#to-contact { background: linear-gradient(var(--ink) calc(100% - 24px), var(--main) 0); }
+.melt + section { margin-top: -3px; }
+
+/* the three words stay on one line on phones */
+@media (max-width: 440px) {
+  #intro #tabs { gap: 6px; flex-wrap: nowrap; }
+  #intro #tabs button { padding: 8px 11px; font-size: .85rem; }
+}
