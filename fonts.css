@@ -11,7 +11,7 @@
   font-family: "Cafe24ProUp"; /* 카페24 */
   src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/Cafe24PROUP.woff2") format("woff2");
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -139,3 +139,6 @@ header, #lang { font-size: .95rem; }
   #groups li { padding: 4px 2px; gap: 5px; font-size: .85rem; }
   #groups svg { width: clamp(24px, 3.6vh, 36px); height: clamp(24px, 3.6vh, 36px); }
 }
+
+/* loading screen name and the three intro words */
+#tabs button { font-family: var(--font-label); font-weight: 400; font-size: 1.15rem; }

@@ -28,11 +28,10 @@ ul, ol { list-style: none; }
 [hidden] { display: none !important; }
 
 /* ───── loading screen ───── */
-#loader { position: fixed; inset: 0; z-index: 100; background: var(--main); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 100px; transition: transform .8s cubic-bezier(.8, 0, .2, 1); }
+#loader { position: fixed; inset: 0; z-index: 100; background: var(--main); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 34px; transition: transform .8s cubic-bezier(.8, 0, .2, 1); }
 #loader.done { transform: translateY(-101%); }
-.orbit { width: 190px; aspect-ratio: 2.4; border: 15px solid #000; border-radius: 50%; display: grid; place-items: center; animation: orbit 1.4s ease-in-out infinite; }
-.orbit span { font-weight: 600; font-size: 1.5rem; line-height: 1; }
-@keyframes orbit { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(168deg) scale(1.12); } }
+.wordmark { position: relative; display: flex; justify-content: center; white-space: nowrap; font-family: "Cafe24ProUp", sans-serif; font-weight: 400; font-size: clamp(2.8rem, 8vw, 4.8rem); line-height: 1.2; color: var(--ink); }
+.wordmark span { display: inline-block; }
 /* pixel loading bar */
 #bar { display: flex; gap: 2px; padding: 4px; border: 2px solid var(--ink); }
 #bar i { width: 4px; height: 12px; background: var(--ink); opacity: 0; }

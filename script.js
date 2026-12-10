@@ -709,13 +709,57 @@ Promise.race([
   new Promise((r) => setTimeout(r, 8000)), // very slow connection: carry on anyway
 ]).then(() => { fontsReady = true; });
 
+// the two names take turns: shared letters slide to their new places,
+// the others scatter away while new ones fly in
+function recombine(name) {
+  const box = $(".wordmark");
+  const current = [...box.children].filter((s) => !s.dataset.leaving);
+  const before = new Map(current.map((s) => [s, s.getBoundingClientRect()]));
+  const spare = [...current];
+  const next = [...name].map((letter) => {
+    const text = letter === " " ? "\u00a0" : letter;
+    const found = spare.findIndex((s) => s.textContent === text);
+    return found >= 0 ? spare.splice(found, 1)[0] : el("span", { textContent: text });
+  });
+  spare.forEach((s) => { s.dataset.leaving = "yes"; s.style.position = "absolute"; });
+  box.replaceChildren(...next, ...spare);
+  const frame = box.getBoundingClientRect();
+  const away = (i) => `translate(${(noise(i, 3) - 0.5) * 90}px, ${(i % 2 ? 1 : -1) * (40 + noise(i, 5) * 40)}px) rotate(${(noise(i, 7) - 0.5) * 120}deg) scale(.4)`;
+
+  spare.forEach((s, i) => {
+    const from = before.get(s);
+    s.style.left = `${from.left - frame.left}px`;
+    s.style.top = `${from.top - frame.top}px`;
+    s.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: away(i) }],
+      { duration: 420, easing: "ease-in", fill: "forwards" }).onfinish = () => s.remove();
+  });
+  next.forEach((s, i) => {
+    const from = before.get(s);
+    if (from) { // a letter both names share: travels there in a little arc
+      const dx = from.left - s.getBoundingClientRect().left;
+      s.animate([
+        { transform: `translate(${dx}px, 0)` },
+        { transform: `translate(${dx / 2}px, ${i % 2 ? -30 : 30}px)` },
+        { transform: "none" },
+      ], { duration: 620, easing: "ease-in-out" });
+    } else {
+      s.animate([{ opacity: 0, transform: away(i + 11) }, { opacity: 1, transform: "none" }],
+        { duration: 520, delay: 110 + i * 28, easing: "cubic-bezier(.2, 1.3, .4, 1)", fill: "backwards" });
+    }
+  });
+}
+const names = ["Yessi", "Yeseo Park"];
+let turn = 0;
+const swapping = setInterval(() => recombine(names[++turn % names.length]), 950);
+
 const started = performance.now();
 const loading = setInterval(() => {
   // the bar waits just before the end while fonts are still loading
-  const p = Math.min(fontsReady ? 100 : 90, Math.round((performance.now() - started) / (reduced ? 1 : 13)));
+  const p = Math.min(fontsReady ? 100 : 90, Math.round((performance.now() - started) / (reduced ? 1 : 29)));
   blocks.forEach((block, i) => block.classList.toggle("on", p >= ((i + 1) / blocks.length) * 100));
   if (p === 100) {
     clearInterval(loading);
+    clearInterval(swapping);
     $("#loader").classList.add("done");
     setTimeout(buildPhoto, 300);
     setTimeout(() => document.documentElement.classList.add("ready"), 350);
