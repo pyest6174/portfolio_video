@@ -1,0 +1,4 @@
+.DS_Store
+backup-*/
+# 원본 사진은 올리지 않습니다 (사이트는 cutout.png 만 사용)
+images/profile*

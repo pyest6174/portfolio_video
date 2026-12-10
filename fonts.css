@@ -1,0 +1,116 @@
+/*
+  폰트 설정
+  제목        = 도스이야기
+  포인트      = 학교안심 리코더
+  본문 포인트 = 깍두기 도면체 (메뉴, 라벨, 짧은 글)
+  긴 본문     = 에스코어드림
+  강조        = 카페24 PRO UP ("박예서", "스킬", "작업" 세 곳)
+*/
+
+@font-face {
+  font-family: "Cafe24ProUp"; /* 카페24 */
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/Cafe24PROUP.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DosStory"; /* leedheo, MIT */
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/DOSIyagiMedium.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Recorder"; /* 학교안심 리코더, KERIS, SIL Open Font License */
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_keris@1.0/TTHakgyoansimRikodeoR.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kkakdugi"; /* SIL Open Font License */
+  src: url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2611121616@kkakdugidrafting-extralight/kkakdugidrafting-extralight/KkakdugiDrafting-Regular.woff2") format("woff2");
+  font-weight: 100 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kkakdugi";
+  src: url("https://cdn.jsdelivr.net/gh/Project-Noonnu/2611121616@kkakdugidrafting-extralight/kkakdugidrafting-extralight/KkakdugiDrafting-Bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SCoreDream"; /* S-Core */
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-3Light.woff") format("woff");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SCoreDream";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --font-title: "DosStory", "Apple SD Gothic Neo", sans-serif;
+  --font-point: "Recorder", "Apple SD Gothic Neo", sans-serif;
+  --font-label: "Kkakdugi", "Apple SD Gothic Neo", sans-serif;
+  --font-text: "SCoreDream", "Apple SD Gothic Neo", sans-serif;
+}
+
+/* 본문 포인트: 기본값 */
+body { font-family: var(--font-label); }
+
+/* 제목 */
+h1, h2, h3, #intro h1, #list strong, .entry-work strong, #details h3, .logo, .orbit span, #percent {
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* 포인트 */
+#tabs button, .panel h4, .year span, #timeline .date, .credits li, #marquee, .next-link {
+  font-family: var(--font-point);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.panel h4 { font-size: .95rem; font-weight: 400; }
+/* 스킬 목록은 읽기 쉬운 에스코어드림 */
+#software li, #ai li, #groups li { font-family: var(--font-text); font-weight: 400; }
+#tabs button { font-size: 1.1rem; }
+.year span { font-size: clamp(3.5rem, 10vw, 9.5rem); }
+.contact-row { flex-wrap: wrap; justify-content: center; font-family: var(--font-text); font-weight: 400; font-size: .95rem; }
+
+.mini b, .note { font-family: var(--font-text); }
+.minor h4 { font-family: var(--font-point); }
+
+/* 긴 본문 */
+#about-text, #timeline ul, #details p:not(.role) {
+  font-family: var(--font-text);
+  font-weight: 300;
+}
+#about-text { font-size: 1.02rem; line-height: 1.85; }
+#timeline ul, #details p:not(.role) { font-size: .98rem; line-height: 1.75; }
+
+.tag { font-size: 1.15rem; }
+
+/* 깍두기 도면체는 글자가 좁고 가늘어서 작은 글씨를 키웁니다 */
+header, #lang { font-size: .95rem; }
+.cats, #gravity, .hint, #list span, .credits, #cursor span, .player-top, .year small { font-size: .95rem; }
+#timeline .date { font-size: .9rem; }
+#timeline .role, #details .role { font-size: 1.1rem; }
+#timeline h3 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
+#facts { font-size: 1.05rem; }
+#groups li, #software li, #ai li { font-size: 1rem; }
+
+/* 폰트 출처는 맨 아래에 작고 흐리게 */
+.font-credit { position: absolute; left: 24px; right: 24px; bottom: 6px; z-index: 1; font-size: .7rem; opacity: .45; }
+
+/* "박예서", "스킬", "작업" */
+#intro h1 .name, #skills > h2, #center { font-family: "Cafe24ProUp", var(--font-title); font-weight: 400; }
+#skills > h2 { font-size: clamp(3rem, 6vw, 5rem); }
+#center { font-size: clamp(4rem, 10vw, 8.5rem); }
+
+@media (max-width: 760px) {
+  header, nav { font-size: .78rem; }
+  #lang { font-size: .75rem; }
+}
