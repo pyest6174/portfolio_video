@@ -472,9 +472,11 @@ function scatter() {
   const p = Math.max(0, Math.min(1, (scrollY - innerHeight * 0.22) / (innerHeight * 0.6)));
   portrait.classList.toggle("broken", p > 0);
   const intro = $("#intro");
-  if (shards.width !== intro.offsetWidth || shards.height !== intro.offsetHeight) {
+  // taller than the intro, so the pieces can pour down into the SKILL page
+  const reach = intro.offsetHeight + Math.round(innerHeight * 0.5);
+  if (shards.width !== intro.offsetWidth || shards.height !== reach) {
     shards.width = intro.offsetWidth;
-    shards.height = intro.offsetHeight;
+    shards.height = reach;
   }
   const ctx = shards.getContext("2d");
   ctx.clearRect(0, 0, shards.width, shards.height);
@@ -492,7 +494,7 @@ function scatter() {
     const alpha = bottomFade * Math.min(1, 1 - (p - 0.45 - early * 0.3) / 0.25);
     if (alpha <= 0) return;
     const left = photo.left - area.left + (x + dx * spread) * k;
-    const top = photo.top - area.top + (y + dy * spread) * k;
+    const top = photo.top - area.top + (y + dy * spread) * k + spread * innerHeight * (0.18 + early * 0.3);
     const side = size * k * (1 - spread * early * 0.35) + 0.6;
     ctx.globalAlpha = alpha;
     if (p > early * 0.25) { // turns into a flat colour square
@@ -568,9 +570,6 @@ new IntersectionObserver(([e]) => {
 }, { rootMargin: "-45% 0px -45% 0px" }).observe($("#skills"));
 
 /* ───── between pages: the next colour fills in pixel by pixel ───── */
-// colours that flash on a square while it is jumping into place
-const meltFlash = { "to-story": ["#ff1f8f", "#509ca0"], "to-contact": ["#ff1f8f", "#ffffff"] };
-
 function drawMelt(zone, time) {
   const box = zone.getBoundingClientRect();
   if (box.top > innerHeight || box.bottom < 0) return;
@@ -583,9 +582,8 @@ function drawMelt(zone, time) {
   const cell = innerWidth < 760 ? 30 : 52;
   const rows = Math.ceil(canvas.height / cell);
   const solid = getComputedStyle(zone).color;
-  const flash = meltFlash[zone.id];
   // 0 when the strip peeks in from below, 1 when it reaches the top of the screen
-  const p = reduced ? 0.6 : Math.max(0, Math.min(1, (innerHeight - box.top) / innerHeight));
+  const p = reduced ? 0.6 : Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight + box.height * 0.4)));
   const front = p * 1.35;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -595,20 +593,20 @@ function drawMelt(zone, time) {
     for (let x = 0; x * cell < canvas.width; x++) {
       const when = height * 0.75 + noise(x, y) * 0.4;        // when this square arrives
       const arrived = y === rows - 1 ? 1 : (front - when) / 0.18;
-      if (arrived >= 1) {
+      if (arrived >= 0.82) { // nearly there: snap in, so no thin gaps are left
         ctx.fillStyle = solid;
         ctx.fillRect(x * cell, top, cell + 1, cell + 1);
       } else if (arrived > 0) {
-        // jumping up from below, growing, in a bright colour
+        // jumping up from below and growing
         const side = cell * (0.35 + 0.65 * arrived);
         const jump = (1 - arrived) ** 2 * cell * 2.5;
-        ctx.fillStyle = arrived < 0.65 ? flash[(x + y) % 2] : solid;
+        ctx.fillStyle = solid;
         ctx.fillRect(x * cell + (cell - side) / 2, top + (cell - side) / 2 + jump, side, side);
       } else if (arrived > -1.6 && noise(y, x) < 0.3) {
         // small squares floating just ahead of the edge
         const bob = reduced ? 0 : Math.sin(time / 260 + x * 1.7 + y) * cell * 0.35;
         const side = cell * (0.2 + noise(x + 7, y) * 0.25);
-        ctx.fillStyle = noise(x, y + 3) < 0.45 ? flash[x % 2] : solid;
+        ctx.fillStyle = solid;
         ctx.fillRect(x * cell + (cell - side) / 2, top + (cell - side) / 2 + bob, side, side);
       }
     }
@@ -626,11 +624,17 @@ new IntersectionObserver(([e]) => {
   else if (!e.isIntersecting) e.target.classList.remove("in");
 }, { threshold: [0, 0.2] }).observe($("#index"));
 
+/* closing line: the passing colour is white, now and then a random letter goes red */
+$("#contact h2").addEventListener("animationiteration", (e) => {
+  e.target.style.setProperty("--glow", Math.random() < 0.18 ? "var(--red)" : "white");
+});
+
 /* ───── header colour follows the section underneath ───── */
 function paintHeader() {
   const under = $$("main > section, main > .melt").find((s) => {
     const box = s.getBoundingClientRect();
-    return box.top <= 40 && box.bottom > 40;
+    // a pixel strip counts as soon as it touches the menu bar
+    return box.top <= (s.classList.contains("melt") ? 76 : 40) && box.bottom > 40;
   });
   $("header").dataset.on = under ? under.id : "intro";
 }

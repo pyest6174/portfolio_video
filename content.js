@@ -41,7 +41,7 @@ const CONTENT = {
       },
     },
     {
-      youtube: "xg_R2s-jI_w", category: "ai", year: "2025",
+      youtube: "xg_R2s-jI_w", category: "ai", also: ["commercial"], year: "2025",
       title: { ko: "BMW 광고 공모전", en: "BMW Ad Competition" },
       role: { ko: "Midjourney · Veo 3 · Kling", en: "Midjourney · Veo 3 · Kling" },
       desc: {
@@ -50,7 +50,7 @@ const CONTENT = {
       },
     },
     {
-      youtube: "ncNW_j-kKRQ", category: "ai", year: "2025",
+      youtube: "ncNW_j-kKRQ", category: "ai", also: ["commercial"], year: "2025",
       title: { ko: "고혼진 영상 공모전", en: "Gohonjin Video Competition" },
       role: { ko: "Midjourney · Higgsfield", en: "Midjourney · Higgsfield" },
       desc: {
@@ -70,11 +70,10 @@ const CONTENT = {
     {
       youtube: "IWFmwEmBbMk", category: "commercial", year: "",
       title: { ko: "노담 캠페인 〈입으로 구름을 만들어 봐〉", en: "No Smoking — Make a Cloud with Your Mouth" },
-      badge: { ko: "29초 광고 공모전", en: "29-second ad competition" },
       role: { ko: "기획 · 연출 · 편집 · 사운드", en: "Concept · Director · Editor · Sound" },
       desc: {
-        ko: "29초라는 제한된 시간 안에 의도를 정확히 전달하기 위해 구성과 사운드를 압축한 금연 캠페인 영상입니다.",
-        en: "An anti-smoking spot where structure and sound are distilled to land a clear idea in just 29 seconds.",
+        ko: "29초라는 제한된 시간 안에 의도를 정확히 전달하기 위해 구성과 사운드를 압축한 금연 캠페인 영상으로, 29초 광고 공모전 출품작입니다.",
+        en: "An anti-smoking spot where structure and sound are distilled to land a clear idea in just 29 seconds. Entered in a 29-second ad competition.",
       },
     },
     {
@@ -126,13 +125,13 @@ const CONTENT = {
       youtube: "LYZ6h0D4kIE", category: "interview", year: "2026",
       title: { ko: "The Ideal Idol", en: "The Ideal Idol" },
       badge: [
-        { ko: "2025 DMZ다큐멘터리영화제 프로덕션 피치 단편 우수상", en: "Short Film Excellence Award, Production Pitch, DMZ Docs 2025" },
+        { ko: "DMZ 국제다큐멘터리영화제 프로덕션 단편 피칭 우수상", en: "Excellence Award, Short Film Pitch, DMZ International Documentary Film Festival" },
         { ko: "2026 콘텐츠 창의인재동반사업 선정", en: "Selected for the 2026 Content Creative Talent Mentorship Program" },
       ],
       role: { ko: "", en: "" },
       desc: {
-        ko: "다큐멘터리 작품입니다. 2025 DMZ다큐멘터리영화제 프로덕션 피치에서 단편 우수상을 받았습니다. 2026년 콘텐츠 창의인재동반사업에 선정되었습니다.",
-        en: "A documentary. It won the Short Film Excellence Award at the DMZ Docs 2025 Production Pitch. It was selected for the 2026 Content Creative Talent Mentorship Program.",
+        ko: "다큐멘터리 작품입니다. DMZ 국제다큐멘터리영화제 프로덕션 단편 피칭에서 우수상을 받았습니다. 2026년 콘텐츠 창의인재동반사업에 선정되었습니다.",
+        en: "A documentary. It won an Excellence Award in the short film pitch at the DMZ International Documentary Film Festival. It was selected for the 2026 Content Creative Talent Mentorship Program.",
       },
     },
   ],
@@ -243,8 +242,8 @@ const CONTENT = {
     { date: "2023.10 – 12", title: { ko: "DMOS NYC 어학원 Ambassador 1기", en: "1st Ambassador, DMOS NYC language school" } },
     { date: "2024.04 – 07", title: { ko: "아이캠펑 문화체험단 18기", en: "18th culture experience group, iCampung" } },
     { date: "2025.05 – 12", title: { ko: "한국문화진흥원 문화PD 23기", en: "23rd Culture PD, Korea Culture Information Service" } },
-    { date: "2025.06", title: { ko: "DMZ Peace Train 아티스트 의사소통 봉사", en: "Volunteer artist liaison, DMZ Peace Train" }, notes: { ko: ["Ko Shin Moon (프랑스)"], en: ["Ko Shin Moon (France)"] } },
-    { date: "2026.06", title: { ko: "DMZ Peace Train 아티스트 의사소통 봉사", en: "Volunteer artist liaison, DMZ Peace Train" }, notes: { ko: ["Deadletter (프랑스)"], en: ["Deadletter (France)"] } },
+    { date: "2025.06", title: { ko: "DMZ Peace Train 아티스트 의사소통 전달 봉사자", en: "Volunteer artist liaison, DMZ Peace Train" }, notes: { ko: ["Ko Shin Moon (프랑스)"], en: ["Ko Shin Moon (France)"] } },
+    { date: "2026.06", title: { ko: "DMZ Peace Train 아티스트 의사소통 전달 봉사자", en: "Volunteer artist liaison, DMZ Peace Train" }, notes: { ko: ["Deadletter (영국)"], en: ["Deadletter (UK)"] } },
   ],
 
   about: {
@@ -331,9 +330,9 @@ const CONTENT = {
   labels: {
     skills: { ko: "SKILL", en: "SKILL" },
     work: { ko: "WORKS", en: "WORKS" },
-    experience: { ko: "경력", en: "Experience" },
-    about: { ko: "소개", en: "About" },
-    contact: { ko: "연락", en: "Contact" },
+    experience: { ko: "CAREER", en: "CAREER" },
+    about: { ko: "ABOUT", en: "ABOUT" },
+    contact: { ko: "CONTACT", en: "CONTACT" },
     contactTitle: { ko: "For the Next\nCreative", en: "For the Next\nCreative" },
     close: { ko: "닫기", en: "Close" },
   },
