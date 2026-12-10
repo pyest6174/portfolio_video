@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>박예서 — Portfolio</title>
+  <!-- 첫 화면 글씨의 폰트는 먼저 받아둡니다 -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/DOSIyagiMedium.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/gh/projectnoonnu/2507-1@1.0/Cafe24PROUP.woff2">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
   <div id="loader" aria-hidden="true">
     <div class="orbit"><span>Yessi</span></div>
-    <b id="percent">0</b>
+    <div id="bar"></div>
   </div>
 
   <header>
@@ -28,9 +31,11 @@
 
   <main id="top">
     <section id="intro">
+      <div class="dye" aria-hidden="true"></div>
       <div class="intro-grid" aria-hidden="true"></div>
       <div id="portrait">
         <img src="images/cutout.png" alt="박예서">
+        <canvas aria-hidden="true"></canvas>
       </div>
       <div class="intro-text">
         <p class="tag" data-text="hero.tag"></p>
@@ -40,6 +45,7 @@
         <dl id="facts"></dl>
         <a class="next-link" href="#skills"><span data-text="labels.skills"></span> ↓</a>
       </div>
+      <canvas id="shards" aria-hidden="true"></canvas>
     </section>
 
     <section id="skills">
@@ -90,13 +96,18 @@
       <ol id="list"></ol>
     </section>
 
+    <!-- 다음 페이지 색이 픽셀로 차오르는 구간 -->
+    <div class="melt" id="to-story" aria-hidden="true"><canvas></canvas></div>
+
     <section id="story">
       <div class="year" aria-hidden="true"><span id="year">2020</span><small>◀◀ REWIND</small></div>
       <ol id="timeline"></ol>
     </section>
 
+    <div class="melt" id="to-contact" aria-hidden="true"><canvas></canvas></div>
+
     <section id="contact">
-      <h2 class="reveal" data-text="labels.contactTitle"></h2>
+      <h2 data-text="labels.contactTitle"></h2>
       <div class="contact-row">
         <span id="email"></span>
         <span id="phone"></span>
@@ -121,6 +132,7 @@
   </dialog>
 
   <script src="content.js"></script>
+  <script src="icons.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

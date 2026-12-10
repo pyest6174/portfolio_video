@@ -8,7 +8,7 @@ const CONTENT = {
 
   hero: {
     tag: { ko: "다방면의 스토리텔러", en: "A storyteller in many forms" },
-    title: { ko: "안녕하세요,\n박예서입니다.", en: "Hi, I'm\nPark Yeseo." },
+    title: { ko: "안녕하세요,\n박예서 입니다.", en: "Hi, I'm\nPark Yeseo." },
     text: {
       ko: "영화, 광고, 다큐멘터리, AI 영상까지.\n이야기에 가장 잘 맞는 방법을 찾아 직접 실험합니다.",
       en: "Film, commercials, documentary and AI video.\nI experiment until each story finds the form that fits it.",
@@ -24,7 +24,7 @@ const CONTENT = {
     commercial: { ko: "광고", en: "Commercial" },
     art: { ko: "아트 필름", en: "Art Film" },
     film: { ko: "영화", en: "Film" },
-    interview: { ko: "인터뷰", en: "Interview" },
+    interview: { ko: "다큐멘터리", en: "Documentary" },
   },
 
   // 영상을 추가하려면 { ... } 한 덩어리를 복사하세요.
@@ -78,7 +78,7 @@ const CONTENT = {
       },
     },
     {
-      youtube: "3j9VjdlNMFI", category: "commercial", year: "",
+      youtube: "3j9VjdlNMFI", category: "commercial", also: ["ai"], year: "",
       title: { ko: "아이허브 〈기다림은 짧게, 건강은 오래〉", en: "iHerb — Short Wait, Long Health" },
       role: { ko: "", en: "" },
       desc: {
@@ -125,8 +125,15 @@ const CONTENT = {
     {
       youtube: "LYZ6h0D4kIE", category: "interview", year: "2026",
       title: { ko: "The Ideal Idol", en: "The Ideal Idol" },
+      badge: [
+        { ko: "2025 DMZ다큐멘터리영화제 프로덕션 피치 단편 우수상", en: "Short Film Excellence Award, Production Pitch, DMZ Docs 2025" },
+        { ko: "2026 콘텐츠 창의인재동반사업 선정", en: "Selected for the 2026 Content Creative Talent Mentorship Program" },
+      ],
       role: { ko: "", en: "" },
-      desc: { ko: "인터뷰 영상", en: "An interview video." },
+      desc: {
+        ko: "다큐멘터리 작품입니다. 2025 DMZ다큐멘터리영화제 프로덕션 피치에서 단편 우수상을 받았습니다. 2026년 콘텐츠 창의인재동반사업에 선정되었습니다.",
+        en: "A documentary. It won the Short Film Excellence Award at the DMZ Docs 2025 Production Pitch. It was selected for the 2026 Content Creative Talent Mentorship Program.",
+      },
     },
   ],
 
@@ -270,24 +277,27 @@ const CONTENT = {
       { name: "DaVinci Resolve", level: 2 },
     ],
     titles: {
-      tools: { ko: "툴", en: "Tools" },
-      software: { ko: "편집 · 디자인", en: "Editing & design" },
+      tools: { ko: "TOOLS", en: "TOOLS" },
+      software: { ko: "EDITING & DESIGN", en: "EDITING & DESIGN" },
       ai: { ko: "AI", en: "AI" },
-      abilities: { ko: "역량", en: "Abilities" },
+      abilities: { ko: "ABILITIES", en: "ABILITIES" },
     },
     ai: { ko: ["Claude 바이브 코딩", "Seedance", "Midjourney", "Veo 3", "Kling", "Higgsfield"], en: ["Claude vibe coding", "Seedance", "Midjourney", "Veo 3", "Kling", "Higgsfield"] },
     // 역량 (오른쪽 칸)
     groups: [
       {
-        label: { ko: "크리에이티브", en: "Creative" },
-        items: { ko: ["기획", "각본", "연출", "편집", "색보정", "사운드", "스톱모션"], en: ["Concept", "Screenwriting", "Directing", "Editing", "Color grading", "Sound", "Stop-motion"] },
+        label: { ko: "CREATIVE", en: "CREATIVE" },
+        icons: ["bulb", "pen", "clap", "camera", "scissors", "palette", "note", "frames"], // icons.js 의 이름, items 와 같은 순서
+        items: { ko: ["기획", "각본", "연출", "촬영", "편집", "색보정", "사운드", "스톱모션"], en: ["Concept", "Writing", "Directing", "Camera", "Editing", "Color", "Sound", "Stop-motion"] },
       },
       {
-        label: { ko: "프로덕션", en: "Production" },
+        label: { ko: "PRODUCTION", en: "PRODUCTION" },
+        icons: ["calendar", "pin", "person", "globe", "chat"],
         items: { ko: ["일정 관리", "로케이션 섭외", "캐스팅", "해외 제작진 협업", "통역"], en: ["Scheduling", "Location scouting", "Casting", "International crews", "Translation"] },
       },
       {
-        label: { ko: "언어", en: "Languages" },
+        label: { ko: "LANGUAGE", en: "LANGUAGE" },
+        icons: ["ko", "en"],
         items: { ko: ["한국어", "영어"], en: ["Korean", "English"] },
       },
     ],
@@ -305,7 +315,7 @@ const CONTENT = {
   ui: {
     creditsTitle: { ko: "함께한 클라이언트", en: "Clients I've worked with" },
     gravity: { ko: "무중력", en: "Zero gravity" },
-    hint: { ko: "스크롤하거나 드래그해 보세요", en: "Scroll or drag to explore" },
+    hint: { ko: "scroll or drag it ;)", en: "scroll or drag it ;)" },
     index: { ko: "전체 작업", en: "All works" },
     prev: { ko: "이전", en: "Prev" },
     next: { ko: "다음", en: "Next" },
@@ -313,14 +323,14 @@ const CONTENT = {
     copied: { ko: "복사됐어요!", en: "Copied!" },
     play: { ko: "재생", en: "Play" },
     photo: { ko: "사진을 눌러보세요", en: "Tap the photo" },
-    toWorks: { ko: "작업 보러 가기", en: "See my work" },
+    toWorks: { ko: "So, what did she do?", en: "So, what did she do?" },
     crew: { ko: "현장 참여", en: "On set" },
     activities: { ko: "대외활동", en: "Activities" },
   },
 
   labels: {
-    skills: { ko: "스킬", en: "Skills" },
-    work: { ko: "작업", en: "Work" },
+    skills: { ko: "SKILL", en: "SKILL" },
+    work: { ko: "WORKS", en: "WORKS" },
     experience: { ko: "경력", en: "Experience" },
     about: { ko: "소개", en: "About" },
     contact: { ko: "연락", en: "Contact" },

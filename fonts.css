@@ -100,7 +100,8 @@ header, #lang { font-size: .95rem; }
 #timeline .role, #details .role { font-size: 1.1rem; }
 #timeline h3 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); }
 #facts { font-size: 1.05rem; }
-#groups li, #software li, #ai li { font-size: 1rem; }
+#software li, #ai li { font-size: 1rem; }
+#groups li { font-size: .85rem; }
 
 /* 폰트 출처는 맨 아래에 작고 흐리게 */
 .font-credit { position: absolute; left: 24px; right: 24px; bottom: 6px; z-index: 1; font-size: .7rem; opacity: .45; }
@@ -108,9 +109,33 @@ header, #lang { font-size: .95rem; }
 /* "박예서", "스킬", "작업" */
 #intro h1 .name, #skills > h2, #center { font-family: "Cafe24ProUp", var(--font-title); font-weight: 400; }
 #skills > h2 { font-size: clamp(3rem, 6vw, 5rem); }
-#center { font-size: clamp(4rem, 10vw, 8.5rem); }
+#center { font-size: clamp(3.2rem, 7.6vw, 6.4rem); }
 
 @media (max-width: 760px) {
   header, nav { font-size: .78rem; }
   #lang { font-size: .75rem; }
+}
+
+/* SKILL 페이지: 표가 한 화면을 가득 채웁니다 */
+@media (min-width: 761px) {
+  #skills { justify-content: flex-start; padding: 74px 8vw 20px; gap: 14px; }
+  #skills > h2 { font-size: clamp(2.6rem, 9vh, 5.4rem); line-height: 1.05; }
+  .skills-grid { flex: 1; }
+  .panel { display: flex; flex-direction: column; padding: 20px 30px; }
+  .panel > h3 { font-size: 1.45rem; padding-bottom: 9px; }
+  .panel h4 { margin: 14px 0 4px; }
+
+  #software { flex: 4; display: flex; flex-direction: column; }
+  #software li { flex: 1; padding-top: 3px; padding-bottom: 3px; }
+  #ai { flex: 3; grid-auto-rows: 1fr; }
+  #ai li { display: flex; align-items: center; padding: 3px 0; }
+
+  #groups { flex: 1; display: flex; flex-direction: column; }
+  #groups > div { flex: 1; display: flex; flex-direction: column; padding: 9px 0; }
+  #groups > div:first-child { flex: 2; }
+  #groups h4 { margin: 0 0 6px; }
+  #groups ul { flex: 1; grid-auto-rows: 1fr; gap: 7px; }
+  #groups > div:nth-child(2) ul { grid-template-columns: repeat(5, 1fr); }
+  #groups li { padding: 4px 2px; gap: 5px; font-size: .85rem; }
+  #groups svg { width: clamp(24px, 3.6vh, 36px); height: clamp(24px, 3.6vh, 36px); }
 }

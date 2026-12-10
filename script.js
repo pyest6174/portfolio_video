@@ -11,8 +11,13 @@ let trait = 0;
 const t = (value) => (typeof value === "string" ? value : value[lang]);
 const lookup = (path) => path.split(".").reduce((o, key) => o[key], CONTENT);
 const thumb = (work) => `https://i.ytimg.com/vi/${work.youtube}/maxresdefault.jpg`;
-const meta = (work) => [t(CONTENT.categories[work.category]), work.year].filter(Boolean).join(" · ");
-const visible = () => CONTENT.works.filter((w) => filter === "all" || w.category === filter);
+const tags = (work) => [work.category, ...(work.also || [])];
+const matches = (work) => filter === "all" || tags(work).includes(filter);
+const meta = (work) => [...tags(work).map((key) => t(CONTENT.categories[key])), work.year].filter(Boolean).join(" · ");
+const visible = () => CONTENT.works.filter(matches);
+// a fixed random number for each grid square, so pixels don't flicker
+const noise = (a, b) => Math.abs(Math.sin(a * 127.1 + b * 311.7) * 43758.5453) % 1;
+const awards = (work) => [].concat(work.badge || []).map((b) => `★ ${t(b)}`);
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -58,7 +63,8 @@ function buildSpace() {
   cards.forEach((c) => c.node.remove());
   cards = CONTENT.works.map((work, i) => {
     const node = el("button", { type: "button", className: "float", ariaLabel: t(work.title) },
-      el("img", { src: thumb(work), alt: "", draggable: false }));
+      el("img", { src: thumb(work), alt: "", draggable: false }),
+      el("canvas", { ariaHidden: "true" }));
     node.onclick = () => { if (!dragged) open(work); };
     hoverable(node, work, false);
     ring.append(node);
@@ -83,7 +89,7 @@ function frame(time) {
 
   const small = innerWidth < 760;
   const radius = small ? innerWidth * 0.46 : Math.min(innerWidth * 0.36, 640);
-  const shown = cards.filter((c) => filter === "all" || c.work.category === filter);
+  const shown = cards.filter((c) => matches(c.work));
   const seconds = reduced ? 0 : time / 1000;
 
   cards.forEach((c, i) => {
@@ -168,14 +174,16 @@ function renderFilters() {
 
 function renderList() {
   hideCursor();
-  $("#list").replaceChildren(...visible().map((work) => {
+  $("#list").replaceChildren(...visible().map((work, n) => {
     const button = el("button", { type: "button", onclick: () => open(work) },
       el("strong", { textContent: t(work.title) }),
       el("span", {},
         el("div", { textContent: meta(work) }),
-        el("div", { textContent: work.badge ? `★ ${t(work.badge)}` : t(work.role) })));
+        ...(work.badge ? awards(work) : [t(work.role)]).map((line) => el("div", { textContent: line }))));
     hoverable(button, work, true);
-    return el("li", {}, button);
+    const row = el("li", {}, button);
+    row.style.setProperty("--n", n);
+    return row;
   }));
 }
 
@@ -282,7 +290,7 @@ function workEntry(work) {
       el("span", { className: "date", textContent: `▶ ${t(CONTENT.categories[work.category])}` }),
       el("strong", { textContent: t(work.title) }),
       el("span", { className: "role", textContent: t(work.role) }),
-      work.badge && el("span", { className: "note", textContent: `★ ${t(work.badge)}` })));
+      ...awards(work).map((line) => el("span", { className: "note", textContent: line }))));
   hoverable(button, work, false);
   return button;
 }
@@ -300,7 +308,7 @@ function renderAbout() {
   $("#tabs").replaceChildren(...CONTENT.traits.map((label, i) =>
     el("button", {
       type: "button", role: "tab", textContent: t(label),
-      onclick: () => showTrait(i),
+      onclick: () => showTrait(i, true),
     })));
   showTrait(trait);
 
@@ -322,14 +330,16 @@ function renderAbout() {
   $("#groups").replaceChildren(...CONTENT.skills.groups.map((group) =>
     el("div", {},
       el("h4", { textContent: t(group.label) }),
-      el("ul", {}, ...group.items[lang].map((s) => el("li", { textContent: s }))))));
+      el("ul", {}, ...group.items[lang].map((s, i) =>
+        el("li", {}, pixelIcon(group.icons[i]), el("span", { textContent: s })))))));
 }
 
-function showTrait(index) {
+function showTrait(index, animate) {
   trait = index;
   $$("#tabs button").forEach((b, i) => b.setAttribute("aria-selected", i === index));
   const text = $("#about-text");
   text.replaceChildren(...sentences(CONTENT.about.text[lang][index]));
+  if (!animate) return;
   text.classList.remove("swap");
   void text.offsetWidth; // restart the animation
   text.classList.add("swap");
@@ -342,9 +352,187 @@ if (!reduced) {
     intro.style.setProperty("--mx", e.clientX / innerWidth - 0.5);
     intro.style.setProperty("--my", e.clientY / innerHeight - 0.5);
   });
+  let queued = false;
   addEventListener("scroll", () => {
-    intro.style.setProperty("--sy", Math.min(1, scrollY / innerHeight));
+    document.documentElement.style.setProperty("--sy", Math.min(1, scrollY / innerHeight));
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; scatter(); });
   }, { passive: true });
+}
+
+/* ───── pictures that assemble themselves from pixels ───── */
+// gives back copies of a picture shrunk so that one pixel = one block of that size
+function shrinker(source, w, h) {
+  const copies = {};
+  return (size) => {
+    if (!copies[size]) {
+      const copy = document.createElement("canvas");
+      copy.width = Math.ceil(w / size);
+      copy.height = Math.ceil(h / size);
+      copy.getContext("2d").drawImage(source, 0, 0, w / size, h / size);
+      copies[size] = copy;
+    }
+    return copies[size];
+  };
+}
+
+// cuts an area into squares of mixed sizes (1, 2, 4 and 8 units)
+function mosaic(w, h, unit) {
+  const blocks = [];
+  const split = (x, y, size) => {
+    if (x >= w || y >= h) return;
+    if (size > unit && Math.random() < { 8: 0.75, 4: 0.65, 2: 0.45 }[size / unit]) {
+      const half = size / 2;
+      split(x, y, half); split(x + half, y, half);
+      split(x, y + half, half); split(x + half, y + half, half);
+      return;
+    }
+    blocks.push({ x, y, size });
+  };
+  for (let y = 0; y < h; y += unit * 8) for (let x = 0; x < w; x += unit * 8) split(x, y, unit * 8);
+  return blocks;
+}
+
+// blocks of mixed sizes tumble into place on the canvas, then sharpen
+function assemble(source, canvas, unit) {
+  const w = (canvas.width = source.naturalWidth || source.width);
+  const h = (canvas.height = source.naturalHeight || source.height);
+  const ctx = canvas.getContext("2d");
+  const shrunk = shrinker(source, w, h);
+
+  const blocks = mosaic(w, h, unit).map((block) => ({
+    ...block,
+    delay: Math.random() * 300 + (1 - block.y / h) * 300, // bottom lands first
+    drop: (0.05 + Math.random() * 0.16) * h,
+  }));
+
+  const fall = 240;          // time one block takes to land
+  const landed = 600 + fall; // when the last block is in place
+  const sharpen = [0.8, 0.5, 0.3].map((n) => Math.max(1, Math.round(unit * n)));
+  const step = 80;
+  const start = performance.now();
+
+  return new Promise((done) => {
+    function draw(now) {
+      const time = now - start;
+      if (time > landed + sharpen.length * step) return done();
+      ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = false;
+      if (time < landed) {
+        blocks.forEach(({ x, y, size, delay, drop }) => {
+          const p = Math.min(1, (time - delay) / fall);
+          if (p <= 0) return;
+          const back = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2; // slight bounce
+          ctx.globalAlpha = Math.min(1, p * 2);
+          ctx.drawImage(shrunk(size), x / size, y / size, 1, 1, x, y - drop * (1 - back), size, size);
+        });
+      } else {
+        const size = sharpen[Math.floor((time - landed) / step)];
+        const copy = shrunk(size);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(copy, 0, 0, copy.width * size, copy.height * size);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  });
+}
+
+/* the photo: builds up on arrival, breaks apart once you scroll a little */
+const portrait = $("#portrait");
+const photoImage = portrait.querySelector("img");
+const photoCanvas = portrait.querySelector("canvas");
+const shards = $("#shards"); // covers the whole intro so pieces can fly far
+let pieces = null;           // set once the photo has finished building
+let pieceColor = null;
+if (!reduced) portrait.classList.add("building");
+
+async function buildPhoto() {
+  if (reduced) return;
+  try { await photoImage.decode(); } catch { portrait.classList.remove("building"); return; }
+  await assemble(photoImage, photoCanvas, 10);
+  portrait.classList.remove("building");
+  const w = photoImage.naturalWidth;
+  const h = photoImage.naturalHeight;
+  pieceColor = shrinker(photoImage, w, h);
+  pieces = mosaic(w, h, 12).map((block) => ({
+    ...block,
+    // each piece flies away from the middle, in its own direction
+    dx: ((block.x + block.size / 2) / w - 0.5) * w * 1.7 + (Math.random() - 0.5) * w,
+    dy: (block.y / h - 0.6) * h * 0.7 - Math.random() * h * 0.45,
+    early: Math.random(),
+  }));
+  scatter();
+}
+
+function scatter() {
+  if (!pieces) return;
+  // nothing happens for the first bit of scrolling
+  const p = Math.max(0, Math.min(1, (scrollY - innerHeight * 0.22) / (innerHeight * 0.6)));
+  portrait.classList.toggle("broken", p > 0);
+  const intro = $("#intro");
+  if (shards.width !== intro.offsetWidth || shards.height !== intro.offsetHeight) {
+    shards.width = intro.offsetWidth;
+    shards.height = intro.offsetHeight;
+  }
+  const ctx = shards.getContext("2d");
+  ctx.clearRect(0, 0, shards.width, shards.height);
+  if (!p) return;
+
+  const photo = photoImage.getBoundingClientRect();
+  const area = intro.getBoundingClientRect();
+  const h = photoImage.naturalHeight;
+  const k = photo.width / photoImage.naturalWidth;
+  const spread = p ** 1.5;
+  ctx.imageSmoothingEnabled = false;
+
+  pieces.forEach(({ x, y, size, dx, dy, early }) => {
+    const bottomFade = Math.max(0, Math.min(1, (0.99 - y / h) / 0.21));
+    const alpha = bottomFade * Math.min(1, 1 - (p - 0.45 - early * 0.3) / 0.25);
+    if (alpha <= 0) return;
+    const left = photo.left - area.left + (x + dx * spread) * k;
+    const top = photo.top - area.top + (y + dy * spread) * k;
+    const side = size * k * (1 - spread * early * 0.35) + 0.6;
+    ctx.globalAlpha = alpha;
+    if (p > early * 0.25) { // turns into a flat colour square
+      ctx.drawImage(pieceColor(size), x / size, y / size, 1, 1, left, top, side, side);
+    } else {                // still shows the photo
+      ctx.drawImage(photoImage, x, y, size, size, left, top, side, side);
+    }
+  });
+}
+
+/* the floating thumbnails build up each time you arrive */
+let thumbsShown = false;
+function playThumbs() {
+  cards.forEach(async ({ node }, i) => {
+    const img = node.querySelector("img");
+    const canvas = node.querySelector("canvas");
+    await new Promise((r) => setTimeout(r, i * 90));
+    try { await img.decode(); } catch { node.classList.remove("building"); return; }
+    // crop to the card's 16:10 shape
+    const source = el("canvas", { width: 320, height: 200 });
+    const cut = img.naturalHeight * 1.6;
+    source.getContext("2d").drawImage(img, (img.naturalWidth - cut) / 2, 0, cut, img.naturalHeight, 0, 0, 320, 200);
+    await assemble(source, canvas, 5);
+    node.classList.remove("building");
+  });
+}
+if (!reduced) {
+  new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio >= 0.35 && !thumbsShown) {
+      thumbsShown = true;
+      playThumbs();
+    } else if (!e.isIntersecting) {
+      thumbsShown = false;
+      cards.forEach(({ node }) => {
+        node.classList.add("building");
+        const canvas = node.querySelector("canvas");
+        canvas.width = canvas.width; // wipe
+      });
+    }
+  }, { threshold: [0, 0.35] }).observe($(".stage"));
 }
 
 // one <span> per letter of the greeting; letters of the name get their own font
@@ -370,9 +558,77 @@ function splitGreeting(greeting, name) {
   }));
 }
 
+/* ───── the question appears after 1 second on the SKILL page ───── */
+let asking;
+new IntersectionObserver(([e]) => {
+  clearTimeout(asking);
+  const link = $("#skills .next-link");
+  if (e.isIntersecting) asking = setTimeout(() => link.classList.add("show"), 1000);
+  else link.classList.remove("show");
+}, { rootMargin: "-45% 0px -45% 0px" }).observe($("#skills"));
+
+/* ───── between pages: the next colour fills in pixel by pixel ───── */
+// colours that flash on a square while it is jumping into place
+const meltFlash = { "to-story": ["#ff1f8f", "#509ca0"], "to-contact": ["#ff1f8f", "#ffffff"] };
+
+function drawMelt(zone, time) {
+  const box = zone.getBoundingClientRect();
+  if (box.top > innerHeight || box.bottom < 0) return;
+  const canvas = zone.querySelector("canvas");
+  if (canvas.width !== zone.offsetWidth || canvas.height !== zone.offsetHeight) {
+    canvas.width = zone.offsetWidth;
+    canvas.height = zone.offsetHeight;
+  }
+  const ctx = canvas.getContext("2d");
+  const cell = innerWidth < 760 ? 30 : 52;
+  const rows = Math.ceil(canvas.height / cell);
+  const solid = getComputedStyle(zone).color;
+  const flash = meltFlash[zone.id];
+  // 0 when the strip peeks in from below, 1 when it reaches the top of the screen
+  const p = reduced ? 0.6 : Math.max(0, Math.min(1, (innerHeight - box.top) / innerHeight));
+  const front = p * 1.35;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < rows; y++) {
+    const top = canvas.height - (rows - y) * cell;
+    const height = (rows - 1 - y) / rows; // 0 at the bottom
+    for (let x = 0; x * cell < canvas.width; x++) {
+      const when = height * 0.75 + noise(x, y) * 0.4;        // when this square arrives
+      const arrived = y === rows - 1 ? 1 : (front - when) / 0.18;
+      if (arrived >= 1) {
+        ctx.fillStyle = solid;
+        ctx.fillRect(x * cell, top, cell + 1, cell + 1);
+      } else if (arrived > 0) {
+        // jumping up from below, growing, in a bright colour
+        const side = cell * (0.35 + 0.65 * arrived);
+        const jump = (1 - arrived) ** 2 * cell * 2.5;
+        ctx.fillStyle = arrived < 0.65 ? flash[(x + y) % 2] : solid;
+        ctx.fillRect(x * cell + (cell - side) / 2, top + (cell - side) / 2 + jump, side, side);
+      } else if (arrived > -1.6 && noise(y, x) < 0.3) {
+        // small squares floating just ahead of the edge
+        const bob = reduced ? 0 : Math.sin(time / 260 + x * 1.7 + y) * cell * 0.35;
+        const side = cell * (0.2 + noise(x + 7, y) * 0.25);
+        ctx.fillStyle = noise(x, y + 3) < 0.45 ? flash[x % 2] : solid;
+        ctx.fillRect(x * cell + (cell - side) / 2, top + (cell - side) / 2 + bob, side, side);
+      }
+    }
+  }
+}
+// keeps moving even while you are not scrolling
+(function meltLoop(time = 0) {
+  $$(".melt").forEach((zone) => drawMelt(zone, time));
+  requestAnimationFrame(meltLoop);
+})();
+
+/* the work list slides in row by row */
+new IntersectionObserver(([e]) => {
+  if (e.intersectionRatio >= 0.2) e.target.classList.add("in");
+  else if (!e.isIntersecting) e.target.classList.remove("in");
+}, { threshold: [0, 0.2] }).observe($("#index"));
+
 /* ───── header colour follows the section underneath ───── */
 function paintHeader() {
-  const under = $$("main > section").find((s) => {
+  const under = $$("main > section, main > .melt").find((s) => {
     const box = s.getBoundingClientRect();
     return box.top <= 40 && box.bottom > 40;
   });
@@ -386,12 +642,18 @@ const reveal = new IntersectionObserver((entries) => {
   entries.forEach((e) => e.isIntersecting && e.target.classList.add("in"));
 }, { threshold: 0.2 });
 $$(".reveal, #software").forEach((n) => reveal.observe(n));
+// the closing line plays again every time you reach it
+new IntersectionObserver(([e]) => e.target.classList.toggle("in", e.isIntersecting), { threshold: 0.4 })
+  .observe($("#contact h2"));
 
 function render() {
   document.documentElement.lang = lang;
   document.title = `${t(CONTENT.name)} — Portfolio`;
   $$("[data-text]").forEach((n) => { n.textContent = t(lookup(n.dataset.text)); });
   splitGreeting($("#intro h1"), t(CONTENT.name));
+  splitGreeting($("#contact h2"), "");
+  splitGreeting($("#skills .next-link span"), "");
+  splitGreeting($(".hint"), "");
 
   $("#lang").textContent = lang === "ko" ? "EN" : "한";
   $("#prev").textContent = `← ${t(CONTENT.ui.prev)}`;
@@ -428,16 +690,31 @@ render();
 requestAnimationFrame(frame);
 
 // loading screen: count to 100, then slide away
-// Always start at the intro, even after a refresh.
+// Always start at the intro, even after a refresh or a link ending in #something.
 history.scrollRestoration = "manual";
-if (!location.hash) scrollTo({ top: 0, behavior: "instant" });
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+scrollTo({ top: 0, behavior: "instant" });
+const blocks = Array.from({ length: 28 }, () => el("i"));
+$("#bar").append(...blocks);
+// don't show the page until its fonts have arrived, or the letters change shape mid-animation
+let fontsReady = false;
+const sample = "안녕하세요 박예서입니다 SKILL WORKS";
+Promise.race([
+  Promise.allSettled(["DosStory", "Cafe24ProUp", "Recorder", "Kkakdugi", "SCoreDream"]
+    .map((family) => document.fonts.load(`1em ${family}`, sample))),
+  new Promise((r) => setTimeout(r, 8000)), // very slow connection: carry on anyway
+]).then(() => { fontsReady = true; });
+
 const started = performance.now();
 const loading = setInterval(() => {
-  const p = Math.min(100, Math.round((performance.now() - started) / (reduced ? 1 : 13)));
-  $("#percent").textContent = p;
+  // the bar waits just before the end while fonts are still loading
+  const p = Math.min(fontsReady ? 100 : 90, Math.round((performance.now() - started) / (reduced ? 1 : 13)));
+  blocks.forEach((block, i) => block.classList.toggle("on", p >= ((i + 1) / blocks.length) * 100));
   if (p === 100) {
     clearInterval(loading);
     $("#loader").classList.add("done");
+    setTimeout(buildPhoto, 300);
+    setTimeout(() => document.documentElement.classList.add("ready"), 350);
     // unlock scrolling once the screen has finished sliding away
     setTimeout(() => document.documentElement.classList.remove("loading"), reduced ? 0 : 800);
   }
