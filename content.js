@@ -251,14 +251,14 @@ const CONTENT = {
     text: {
       ko: [
         // \n = 줄바꿈
-        "중앙대학교 영화학과에서 이야기를 만드는 법을 배웠습니다. 영화에서 출발해 광고, 뮤직비디오, 다큐멘터리 현장,\nAI 영상까지 활동 범위를 넓혀 왔습니다.",
-        "도전적이고 실험을 즐깁니다. 사진만으로 영상을 만들고, 스톱모션을 시도하고,\n새로운 AI 툴이 나오면 직접 써보며 표현의 가능성을 확인합니다.",
-        "현장에서는 꼼꼼한 소통가입니다. 해외 제작진과의 협업에서 일정과 정보를 명확하게 정리해,\n좋은 아이디어가 실제 결과물이 되도록 만듭니다.",
+        "중앙대학교 영화학과에서 이야기를 발견하고\n시각적으로 풀어내는 법을 배웠습니다.\n영화에서 출발해 광고, 뮤직비디오, 다큐멘터리 등\n다양한 영상 프로젝트를 경험하며 장르와 형식에 구애받지 않고\n각 프로젝트에 맞는 이야기를 만들어 왔습니다.",
+        "익숙한 방식에 머무르기보다 새로운 가능성을 탐색합니다.\n사진을 조합해 영상을 만들고, 스톱모션과 AI 기반 영상 제작을 시도하는 등\n매체와 기술의 경계를 넘나들며 표현의 새로운 방법을 실험합니다.",
+        "좋은 결과물은 좋은 협업에서 시작된다고 믿습니다.\n다양한 제작 환경과 해외 제작진과의 협업 경험을 바탕으로,\n아이디어와 정보를 명확하게 공유하고 일정과 과정을 세심하게 조율합니다.\n서로 다른 관점을 하나의 결과물로 연결하는 데 강점이 있습니다.",
       ],
       en: [
-        "I studied storytelling in the Department of Film at Chung-Ang University, and have since moved across film, commercials, music videos, documentary production and AI video.",
-        "I like a challenge and love to experiment. I've made a film out of nothing but photos, tried stop-motion, and I test new AI tools myself to see what they make possible.",
-        "On set, I'm a careful communicator. Working with overseas crews, I keep schedules and information clear so good ideas actually get made.",
+        "At Chung-Ang University's Department of Film, I learned to find stories and tell them visually. Starting from film, I've worked on commercials, music videos, documentaries and more, shaping each story to fit its project rather than a genre or format.",
+        "I'd rather explore new possibilities than stay with what's familiar. I've built films out of photographs, tried stop-motion and AI-based production, and keep experimenting across media and technology.",
+        "I believe good work starts with good collaboration. Drawing on varied productions and work with overseas crews, I share ideas and information clearly and coordinate schedules with care. I'm good at bringing different points of view together into one result.",
       ],
     },
     facts: [
